@@ -1,0 +1,67 @@
+name: Daily Gita video
+on:
+  schedule:
+    - cron: "17 0 * * *"   # 5:47 am India time
+    - cron: "17 3 * * *"   # 8:47 am: retries anything that failed; does nothing otherwise
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: What to do
+        type: choice
+        options: [check logins, dry run (no posting), post now]
+        default: check logins
+permissions:
+  contents: write
+concurrency:
+  group: daily-gita
+  cancel-in-progress: false
+jobs:
+  post:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN_TE: ${{ secrets.YT_REFRESH_TOKEN_TE }}
+      YT_REFRESH_TOKEN_HI: ${{ secrets.YT_REFRESH_TOKEN_HI }}
+      IG_TOKEN_TE: ${{ secrets.IG_TOKEN_TE }}
+      IG_TOKEN_HI: ${{ secrets.IG_TOKEN_HI }}
+      YT_PRIVACY: ${{ vars.YT_PRIVACY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - name: Install ffmpeg
+        if: inputs.mode != 'check logins'
+        run: command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
+      - name: Check logins
+        if: inputs.mode == 'check logins'
+        run: python3 -m gita check
+      - name: Dry run
+        if: inputs.mode == 'dry run (no posting)'
+        run: python3 -m gita run --dry-run
+      - name: Make and post
+        if: github.event_name == 'schedule' || inputs.mode == 'post now'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 -m gita run
+      - name: Save what was posted
+        if: always() && (github.event_name == 'schedule' || inputs.mode == 'post now')
+        run: |
+          git add data/state.json 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git -c user.name=gita-daily-bot -c user.email=bot@users.noreply.github.com commit -m "Record today's posts"
+          for i in 1 2 3; do git push && exit 0; git pull --rebase; done; exit 1
+      - name: Keep the videos for a week
+        if: always() && inputs.mode != 'check logins'
+        uses: actions/upload-artifact@v4
+        with:
+          name: videos
+          path: out/
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: Renew Instagram logins
+        if: always() && github.event_name == 'schedule'
+        env:
+          GH_PAT: ${{ secrets.GH_PAT }}
+        run: python3 -m gita refresh-tokens

@@ -1,0 +1,7 @@
+.secrets/
+out/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+data/state.tmp

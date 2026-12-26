@@ -1,0 +1,31 @@
+{
+  "timezone": "Asia/Kolkata",
+  "pages": {
+    "te": {
+      "name": "నేటి గీత · @gita_daily.telugu",
+      "labels": {
+        "shloka": "భగవద్గీత",
+        "meaning": "శ్లోకార్థం",
+        "life": "నేటి జీవితంలో"
+      },
+      "title": "భగవద్గీత {ref} | నేటి గీత | Bhagavad Gita in Telugu #Shorts",
+      "hashtags": "#BhagavadGita #భగవద్గీత #Telugu #Krishna #GitaTelugu #Bhakti",
+      "follow_video": "రోజూ ఒక శ్లోకం కోసం ఫాలో అవ్వండి · Follow & share",
+      "follow_caption": "నచ్చితే లైక్ చేసి, అవసరమైన వారితో షేర్ చేయండి. రోజూ ఒక శ్లోకం కోసం ఫాలో / సబ్‌స్క్రైబ్ చేయండి.\nLike, share, and follow or subscribe for one shloka a day: @gita_daily.telugu",
+      "ai_note": "అనువాదం, నేటి జీవిత వివరణ AI సహాయంతో రాసినవి. Translation and life notes are written with the help of AI."
+    },
+    "hi": {
+      "name": "आज की गीता · @bhagavat_gita_daily",
+      "labels": {
+        "shloka": "भगवद्गीता",
+        "meaning": "श्लोक का अर्थ",
+        "life": "आज के जीवन में"
+      },
+      "title": "भगवद्गीता {ref} | आज की गीता | Bhagavad Gita in Hindi #Shorts",
+      "hashtags": "#BhagavadGita #भगवद्गीता #Hindi #Krishna #GitaGyan #Bhakti",
+      "follow_video": "रोज़ एक श्लोक के लिए फ़ॉलो करें · Follow & share",
+      "follow_caption": "अच्छा लगे तो लाइक करें और किसी ज़रूरतमंद के साथ शेयर करें। रोज़ एक श्लोक के लिए फ़ॉलो / सब्सक्राइब करें।\nLike, share, and follow or subscribe for one shloka a day: @bhagavat_gita_daily",
+      "ai_note": "अनुवाद और आज के जीवन की व्याख्या AI की सहायता से लिखी गई है। Translation and life notes are written with the help of AI."
+    }
+  }
+}
