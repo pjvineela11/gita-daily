@@ -23,7 +23,10 @@ def access_token(client_id, client_secret, refresh_token):
 def channel(token):
     items = call("YouTube channel lookup", f"{API}/youtube/v3/channels", {"part": "snippet", "mine": "true"},
                  headers={"Authorization": f"Bearer {token}"}, method="GET")[2].get("items", [])
-    return items[0]["snippet"]["title"] if items else None
+    if not items:
+        return None
+    s = items[0]["snippet"]
+    return f"{s['title']} ({s['customUrl']})" if s.get("customUrl") else s["title"]
 
 
 def upload(token, path, title, description, lang, privacy="public"):
