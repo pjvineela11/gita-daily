@@ -18,6 +18,25 @@
      }
     }
    }
+  },
+  "2026-12-28": {
+   "verse": "2.48",
+   "pages": {
+    "te": {
+     "image": "arjuna-chariot.jpg",
+     "music": "jrm2.m4a",
+     "posted": {
+      "youtube": "hUys9zGGB8A"
+     }
+    },
+    "hi": {
+     "image": "arjuna-chariot.jpg",
+     "music": "radhe.m4a",
+     "posted": {
+      "youtube": "Lbu3s_eQHYI"
+     }
+    }
+   }
   }
  }
 }
