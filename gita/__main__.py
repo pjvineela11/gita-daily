@@ -69,7 +69,7 @@ def cmd_run(args):
                     done = youtube.upload(youtube.access_token(*yt_ready(page)), path, title, text, page,
                                           env("YT_PRIVACY") or "public")
                 elif str(path) in links:
-                    done = instagram.publish(env(f"IG_TOKEN_{page.upper()}"), links[str(path)], text)
+                    done = instagram.publish(env(f"IG_TOKEN_{page.upper()}"), bank.config()["pages"][page]["instagram"], links[str(path)], text)
                 else:
                     continue
                 today["pages"][page]["posted"][platform] = done
@@ -95,10 +95,10 @@ def cmd_make(args):
 
 def cmd_check(_):
     bad = 0
-    for page in bank.config()["pages"]:
+    for page, cfg in bank.config()["pages"].items():
         for name, ready, who in (
             ("YouTube", yt_ready(page), lambda k: youtube.channel(youtube.access_token(*k))),
-            ("Instagram", env(f"IG_TOKEN_{page.upper()}"), lambda t: "@" + instagram.account(t)["username"]),
+            ("Instagram", env(f"IG_TOKEN_{page.upper()}"), lambda t: instagram.account(t, cfg["instagram"]) and "@" + cfg["instagram"]),
         ):
             if not ready:
                 print(f"{page} {name}: not connected yet")
@@ -117,6 +117,9 @@ def cmd_refresh(_):
     for page in bank.config()["pages"]:
         name = f"IG_TOKEN_{page.upper()}"
         if not env(name):
+            continue
+        if not instagram.renewable(env(name)):
+            print(f"{name}: a Unified login key, nothing to renew here")
             continue
         if not env("GH_PAT"):
             print(f"::warning::{name} expires in 60 days or less. Add the GH_PAT secret to renew it automatically.")

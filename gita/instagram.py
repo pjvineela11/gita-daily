@@ -1,4 +1,8 @@
-"""Publish a Reel through the Instagram API with Instagram Login."""
+"""Publish a Reel through the Instagram API.
+
+Meta apps made since late 2026 use "Unified login" (graph.facebook.com, one key can cover several accounts).
+Older apps use "Instagram login" (graph.instagram.com, keys start with IG and last 60 days). Both work here.
+"""
 import os
 import time
 
@@ -6,11 +10,31 @@ from .net import ApiError, call
 
 HOST = "https://graph.instagram.com"
 API = f"{HOST}/{os.environ.get('IG_API_VERSION') or 'v25.0'}"
+UNIFIED = f"https://graph.facebook.com/{os.environ.get('FB_API_VERSION') or 'v27.0'}"
 
 
-def account(token):
-    return call("Instagram account lookup", f"{API}/me",
-                {"fields": "user_id,username", "access_token": token}, method="GET")[2]
+def renewable(token):
+    """Only the older Instagram-login keys can be renewed with refresh()."""
+    return token.startswith("IG")
+
+
+def _api(token):
+    return API if renewable(token) else UNIFIED
+
+
+def account(token, username):
+    """Return the id of `username`. Stops if the key is for another account, so pages never get mixed up."""
+    if renewable(token):
+        me = call("Instagram account lookup", f"{API}/me",
+                  {"fields": "user_id,username", "access_token": token}, method="GET")[2]
+        found = {me["username"]: me["user_id"]}
+    else:
+        rows = call("Instagram account lookup", f"{UNIFIED}/me/assigned_instagram_accounts",
+                    {"fields": "id,username", "limit": "100", "access_token": token}, method="GET")[2].get("data", [])
+        found = {r["username"]: r["id"] for r in rows}
+    if username not in found:
+        raise RuntimeError(f"this key is for {', '.join('@' + u for u in found) or 'no Instagram account'}, not @{username}")
+    return found[username]
 
 
 def refresh(token):
@@ -21,19 +45,25 @@ def refresh(token):
 
 
 def _status(token, container):
-    return call("Instagram status", f"{API}/{container}",
+    return call("Instagram status", f"{_api(token)}/{container}",
                 {"fields": "status_code,status", "access_token": token}, method="GET")[2]
 
 
-def publish(token, video_urls, caption, wait=10, tries=60):
+def publish(token, username, video_urls, caption, wait=10, tries=60):
     """Instagram downloads the video itself, so each address must be public. Tries them in order."""
-    user = account(token)["user_id"]
+    user, api = account(token, username), _api(token)
     problems = []
     for url in video_urls:
         try:
-            box = call("Instagram upload", f"{API}/{user}/media", {
-                "media_type": "REELS", "video_url": url, "caption": caption[:2200],
-                "share_to_feed": "true", "is_ai_generated": "true", "access_token": token})[2]["id"]
+            fields = {"media_type": "REELS", "video_url": url, "caption": caption[:2200],
+                      "share_to_feed": "true", "is_ai_generated": "true", "access_token": token}
+            try:
+                box = call("Instagram upload", f"{api}/{user}/media", fields)[2]["id"]
+            except ApiError as e:
+                if "is_ai_generated" not in e.body:
+                    raise
+                del fields["is_ai_generated"]  # not offered to this login type; the caption still says AI was used
+                box = call("Instagram upload", f"{api}/{user}/media", fields)[2]["id"]
         except ApiError as e:
             problems.append(str(e))
             continue
@@ -47,7 +77,7 @@ def publish(token, video_urls, caption, wait=10, tries=60):
             problems.append(f"Instagram could not process the video: {state}")
             continue
         try:
-            return call("Instagram publish", f"{API}/{user}/media_publish",
+            return call("Instagram publish", f"{api}/{user}/media_publish",
                         {"creation_id": box, "access_token": token}, timeout=120)[2]["id"]
         except (ApiError, OSError):
             # The answer may have been lost after the Reel went live, so look before failing.

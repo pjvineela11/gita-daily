@@ -2,6 +2,7 @@
   "timezone": "Asia/Kolkata",
   "pages": {
     "te": {
+      "instagram": "gita_daily.telugu",
       "name": "నేటి గీత · @gita_daily.telugu",
       "labels": {
         "shloka": "భగవద్గీత",
@@ -15,6 +16,7 @@
       "ai_note": "అనువాదం, నేటి జీవిత వివరణ AI సహాయంతో రాసినవి. Translation and life notes are written with the help of AI."
     },
     "hi": {
+      "instagram": "bhagavat_gita_daily",
       "name": "आज की गीता · @bhagavat_gita_daily",
       "labels": {
         "shloka": "भगवद्गीता",

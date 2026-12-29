@@ -67,7 +67,7 @@ class Bank(unittest.TestCase):
 
 
 class FakeApi(BaseHTTPRequestHandler):
-    log, drop, publish_lost = [], False, False
+    log, drop, publish_lost, no_label = [], False, False, False
     uploaded = 0
 
     def reply(self, code, body=None, headers=()):
@@ -91,6 +91,10 @@ class FakeApi(BaseHTTPRequestHandler):
                 c.drop = False
                 return self.reply(503, {})
             return self.reply(200, {"id": "yt1"})
+        if self.path.startswith("/fb/me/assigned_instagram_accounts"):
+            return self.reply(200, {"data": [{"id": "6", "username": "other"}, {"id": "7", "username": "x"}]})
+        if c.no_label and b"is_ai_generated" in data:
+            return self.reply(400, {"error": {"message": "Param is_ai_generated is not supported"}})
         if "/me" in self.path and "publish" not in self.path and "media" not in self.path:
             return self.reply(200, {"user_id": "7", "username": "x"})
         if self.path.endswith("/7/media"):
@@ -111,11 +115,12 @@ class Posting(unittest.TestCase):
     """Runs the real posting code against a pretend YouTube and Instagram on this computer."""
 
     def setUp(self):
-        FakeApi.log, FakeApi.drop, FakeApi.publish_lost = [], False, False
+        FakeApi.log, FakeApi.drop, FakeApi.publish_lost, FakeApi.no_label = [], False, False, False
         self.server = HTTPServer(("127.0.0.1", 0), FakeApi)
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         base = f"http://127.0.0.1:{self.server.server_port}"
         for m in (mock.patch.object(youtube, "API", base), mock.patch.object(instagram, "API", base),
+                  mock.patch.object(instagram, "UNIFIED", base + "/fb"),
                   mock.patch("time.sleep")):
             m.start()
             self.addCleanup(m.stop)
@@ -139,17 +144,32 @@ class Posting(unittest.TestCase):
         self.assertEqual(FakeApi.log[-1][2:], ("bytes 4-9/10", b"456789"))
 
     def test_instagram_uses_second_address_when_first_fails(self):
-        self.assertEqual(instagram.publish("t", ["http://first", "http://second"], "c"), "ig1")
+        self.assertEqual(instagram.publish("IGt", "x", ["http://first", "http://second"], "c"), "ig1")
         self.assertTrue(any(b"is_ai_generated=true" in l[3] for l in FakeApi.log))
 
     def test_instagram_lost_answer_is_not_posted_twice(self):
         FakeApi.publish_lost = True
-        self.assertEqual(instagram.publish("t", ["http://second"], "c"), "container:good")
+        self.assertEqual(instagram.publish("IGt", "x", ["http://second"], "c"), "container:good")
         self.assertEqual(sum(l[1].endswith("media_publish") for l in FakeApi.log), 1)
 
     def test_instagram_rejection_is_an_error(self):
         with self.assertRaises(RuntimeError):
-            instagram.publish("t", ["http://first"], "c")
+            instagram.publish("IGt", "x", ["http://first"], "c")
+
+    def test_unified_login_posts_to_the_named_account(self):
+        self.assertEqual(instagram.publish("EAAt", "x", ["http://first", "http://second"], "c"), "ig1")
+        self.assertTrue(all(l[1].startswith("/fb/") for l in FakeApi.log))
+        self.assertTrue(any(l[1] == "/fb/7/media_publish" for l in FakeApi.log))
+
+    def test_a_key_for_another_account_never_posts(self):
+        for key in ("IGt", "EAAt"):
+            with self.assertRaisesRegex(RuntimeError, "not @someone"):
+                instagram.publish(key, "someone", ["http://second"], "c")
+        self.assertFalse(any("media" in l[1] for l in FakeApi.log))
+
+    def test_posts_without_the_ai_label_if_meta_refuses_it(self):
+        FakeApi.no_label = True
+        self.assertEqual(instagram.publish("EAAt", "x", ["http://second"], "c"), "ig1")
 
 
 class DailyRun(unittest.TestCase):

@@ -33,8 +33,8 @@ Connect any one account first if you like. Accounts that are not connected are s
 
 ### 3. Instagram (two accounts)
 1. Create both accounts and switch each to a **Professional** account.
-2. At developers.facebook.com create an app and add **Instagram**, using **API setup with Instagram login**.
-3. Add each account under **Generate access tokens** and copy its token. If asked, first add it as an Instagram tester and accept the invitation in Instagram. The permissions needed are `instagram_business_basic` and `instagram_business_content_publish`.
+2. At developers.facebook.com create an app and add **Instagram**, connect a business portfolio and open **API setup with Unified login**. (Older apps show **API setup with Instagram login**, which also works.)
+3. Add each account under **Generate access tokens** and copy its token. If asked, first add it as an Instagram tester and accept the invitation in Instagram. The permissions needed are `instagram_basic` and `instagram_content_publish` (older apps: `instagram_business_basic` and `instagram_business_content_publish`). The usernames in `config.json` must match the accounts.
 
 ### 4. Add the logins to GitHub
 In the repository open **Settings > Secrets and variables > Actions** and add:
@@ -44,7 +44,7 @@ In the repository open **Settings > Secrets and variables > Actions** and add:
 | `YT_CLIENT_ID`, `YT_CLIENT_SECRET` | `.secrets/YT_te.txt` |
 | `YT_REFRESH_TOKEN_TE`, `YT_REFRESH_TOKEN_HI` | `.secrets/YT_te.txt`, `.secrets/YT_hi.txt` |
 | `IG_TOKEN_TE`, `IG_TOKEN_HI` | Step 3 |
-| `GH_PAT` | A GitHub fine-grained token for this repository only, with **Secrets: Read and write**. It renews the Instagram logins, which otherwise expire after 60 days. |
+| `GH_PAT` | A GitHub fine-grained token for this repository only, with **Secrets: Read and write**. Only for older **Instagram login** keys, which otherwise expire after 60 days. Not needed for Unified login. |
 
 Never paste these into a chat or commit them.
 
