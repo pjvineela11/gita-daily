@@ -58,6 +58,27 @@
      }
     }
    }
+  },
+  "2026-12-30": {
+   "verse": "2.14",
+   "pages": {
+    "te": {
+     "image": "krishna-flute-chola.jpg",
+     "music": "radhe2.m4a",
+     "posted": {
+      "youtube": "Bhf77ndZdok",
+      "instagram": "18041900603910273"
+     }
+    },
+    "hi": {
+     "image": "krishna-city.jpg",
+     "music": "jrm1.m4a",
+     "posted": {
+      "youtube": "p-8pcJhK_bc",
+      "instagram": "17953582749362298"
+     }
+    }
+   }
   }
  }
 }
