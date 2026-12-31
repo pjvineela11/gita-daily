@@ -79,6 +79,27 @@
      }
     }
    }
+  },
+  "2026-12-31": {
+   "verse": "2.22",
+   "pages": {
+    "te": {
+     "image": "krishna-balarama-forest.jpg",
+     "music": "bansuri.m4a",
+     "posted": {
+      "youtube": "g87qYlpBBrQ",
+      "instagram": "18195590821414918"
+     }
+    },
+    "hi": {
+     "image": "poet-bihari-homage.jpg",
+     "music": "chaitanya1.m4a",
+     "posted": {
+      "youtube": "gMSBGWh7l2g",
+      "instagram": "18127910941939292"
+     }
+    }
+   }
   }
  }
 }
