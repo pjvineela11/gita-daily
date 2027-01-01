@@ -100,6 +100,27 @@
      }
     }
    }
+  },
+  "2027-01-01": {
+   "verse": "2.27",
+   "pages": {
+    "te": {
+     "image": "krishna-pandavas.jpg",
+     "music": "ballabha.m4a",
+     "posted": {
+      "youtube": "BnIWYV_OQDg",
+      "instagram": "18123597227038395"
+     }
+    },
+    "hi": {
+     "image": "radha-krishna-garden.jpg",
+     "music": "chaitanya2.m4a",
+     "posted": {
+      "youtube": "wcTAI35aSW4",
+      "instagram": "18124101254110265"
+     }
+    }
+   }
   }
  }
 }
