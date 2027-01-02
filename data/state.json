@@ -121,6 +121,27 @@
      }
     }
    }
+  },
+  "2027-01-02": {
+   "verse": "2.38",
+   "pages": {
+    "te": {
+     "image": "holi-festival.jpg",
+     "music": "chaitanya2.m4a",
+     "posted": {
+      "youtube": "XprfUmZXTRE",
+      "instagram": "18065842967803133"
+     }
+    },
+    "hi": {
+     "image": "halebidu-flute.jpg",
+     "music": "jrm2.m4a",
+     "posted": {
+      "youtube": "vAkHJ1tddzE",
+      "instagram": "18012197804862955"
+     }
+    }
+   }
   }
  }
 }
